@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0e0d">
+<title>GOLD-FISH | سوپرمارکت طلا</title>
+<meta name="claude:search" content="Persian-language demo gold wallet app called GOLD-FISH. Users see a sample gold price, buy and sell gold in fish units (1 gram = 1000 fish), check a wallet, history, services and profile. Dark and gold look with animations: count-up numbers, drawing price chart, page transitions, toasts. Similar to a fintech or crypto wallet demo.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+:root{--bg:#0e0e0d;--panel:#191916;--panel2:#222119;--gold:#dfbb62;--gold2:#f5dc94;--text:#f5f2e9;--muted:#aaa69a;--green:#43c58b;--red:#ed6b6b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif;padding-bottom:90px;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20% -20% auto;height:60%;background:radial-gradient(circle at 50% 0,rgba(223,187,98,.16),transparent 60%);pointer-events:none;animation:glow 7s ease-in-out infinite alternate;z-index:-1}
+@keyframes glow{from{opacity:.4;transform:translateY(-10px)}to{opacity:1;transform:translateY(10px)}}
+button,input,select{font:inherit}
+button{cursor:pointer;transition:transform .15s,background .2s,border-color .2s,color .2s}
+header{padding:18px 17px 12px;display:flex;justify-content:space-between;align-items:center;animation:drop .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes drop{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+.logo{font-size:23px;font-weight:800;letter-spacing:1px;display:flex;flex-direction:column}
+.logo b{background:linear-gradient(100deg,#bd923d 20%,#fff2c0 45%,#bd923d 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite;width:max-content}
+@keyframes shine{from{background-position:120% 0}to{background-position:-130% 0}}
+.fish{display:inline-block;animation:swim 3.2s ease-in-out infinite;margin-inline-start:6px}
+@keyframes swim{0%,100%{transform:translateX(0) rotate(-6deg)}50%{transform:translateX(-9px) rotate(7deg)}}
+.logo small{font-size:10px;color:var(--muted);letter-spacing:2px;font-weight:400}
+.icon-btn{background:var(--panel2);border:1px solid #393426;color:var(--gold);border-radius:12px;padding:10px}
+.icon-btn:hover{border-color:var(--gold)}
+.icon-btn:active{transform:scale(.9) rotate(-8deg)}
+main{max-width:650px;margin:auto;padding:0 15px}
+.page{display:none}
+.page.active{display:block}
+.page.active>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.page.active>*:nth-child(1){animation-delay:.02s}.page.active>*:nth-child(2){animation-delay:.08s}.page.active>*:nth-child(3){animation-delay:.14s}.page.active>*:nth-child(4){animation-delay:.2s}.page.active>*:nth-child(5){animation-delay:.26s}.page.active>*:nth-child(6){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+.card{background:var(--panel);border:1px solid #302d23;border-radius:19px;padding:17px;margin-bottom:14px}
+.gold-card{background:linear-gradient(135deg,#3b301b,#191710 75%);border:1px solid #77602e;position:relative;overflow:hidden}
+.gold-card::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,236,170,.13),transparent);transform:skewX(-20deg);animation:sweep 5s ease-in-out 1s infinite}
+@keyframes sweep{0%{left:-60%}45%,100%{left:130%}}
+.muted{color:var(--muted);font-size:12px}
+.price{font-size:27px;font-weight:800;color:var(--gold2);margin:7px 0}
+.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12);color:#fff}100%{transform:scale(1)}}
+.tag.live::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-inline-end:5px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(67,197,139,.7)}100%{box-shadow:0 0 0 8px rgba(67,197,139,0)}}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h2{font-size:19px;margin:12px 0}
+h3{font-size:15px;margin:0 0 12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.btn{border:0;border-radius:13px;padding:13px;font-weight:700;position:relative;overflow:hidden}
+.btn-gold{background:linear-gradient(135deg,#f1d78d,#bd923d);color:#17130a}
+.btn-gold:hover{box-shadow:0 6px 22px rgba(223,187,98,.35);transform:translateY(-2px)}
+.btn-dark{background:#29271f;color:var(--gold2);border:1px solid #51452b}
+.btn-dark:hover{border-color:var(--gold);transform:translateY(-2px)}
+.btn-red{background:#4a2525;color:#ffaaaa}
+.btn-green{background:#183c2e;color:#8ce5b7}
+.btn:active{transform:scale(.96)}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:rip .6s ease-out;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.full{width:100%;margin-top:10px}
+input,select{width:100%;background:#11110f;color:white;border:1px solid #39362b;border-radius:12px;padding:13px;outline:none;margin-top:7px;transition:border-color .2s,box-shadow .25s}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(223,187,98,.15)}
+.field{margin:14px 0}
+.field label{font-size:12px;color:var(--muted)}
+.result{background:#282316;border:1px solid #544529;border-radius:13px;padding:13px;margin:12px 0}
+.result strong{color:var(--gold2);font-size:20px;display:inline-block}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#222119;border-radius:14px;padding:13px}
+.stat strong{display:block;color:var(--gold2);font-size:18px;margin-top:6px}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.menu-item{background:var(--panel2);border:1px solid #383326;border-radius:14px;padding:15px 5px;text-align:center;color:var(--text);font-size:12px;animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.menu-item:nth-child(1){animation-delay:.35s}.menu-item:nth-child(2){animation-delay:.4s}.menu-item:nth-child(3){animation-delay:.45s}.menu-item:nth-child(4){animation-delay:.5s}.menu-item:nth-child(5){animation-delay:.55s}.menu-item:nth-child(6){animation-delay:.6s}
+.menu-item:hover{border-color:var(--gold);transform:translateY(-3px)}
+.menu-item:active{transform:scale(.94)}
+.menu-item b{display:block;font-size:22px;margin-bottom:7px;transition:transform .3s}
+.menu-item:hover b{transform:scale(1.25) rotate(-8deg)}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#171714;border-top:1px solid #383326;display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom,0px));z-index:10;animation:up .6s .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.nav button{background:none;border:0;color:#969184;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:55px;position:relative}
+.nav button span{font-size:20px;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+.nav button::after{content:"";position:absolute;top:-9px;height:3px;width:26px;border-radius:0 0 4px 4px;background:var(--gold);transform:scaleX(0);transition:transform .3s}
+.nav button.active{color:var(--gold2)}
+.nav button.active span{transform:translateY(-3px) scale(1.2)}
+.nav button.active::after{transform:scaleX(1)}
+.list-item{padding:13px 0;border-bottom:1px solid #333026}
+.list-item:last-child{border:0}
+.slide-in{animation:slide .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slide{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.tag{font-size:10px;border-radius:20px;padding:4px 8px;background:#302a1b;color:var(--gold2)}
+.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+.empty::before{content:"🐟";display:block;font-size:30px;margin-bottom:8px;animation:swim 3s ease-in-out infinite}
+canvas{width:100%;height:130px}
+.notice{font-size:11px;line-height:2;color:#b9ae91;background:#252116;padding:10px;border-radius:10px}
+footer{text-align:center;color:#777366;font-size:10px;padding:20px}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:#2b2616;border:1px solid var(--gold);color:var(--gold2);padding:12px 18px;border-radius:14px;font-size:13px;line-height:1.9;text-align:center;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.3,1.5,.5,1);z-index:20;white-space:pre-line}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{border-color:var(--red);color:#ffb0b0}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo"><b>GOLD-FISH<span class="fish">🐟</span></b><small>SMART GOLD WALLET</small></div>
+ <button class="icon-btn" onclick="showPage('profile')">👤</button>
+</header>
+<main>
+<section id="home" class="page active">
+ <div class="card gold-card">
+  <div class="row"><span class="muted">قیمت هر گرم طلای ۱۸ عیار</span><span class="tag live">قیمت آزمایشی</span></div>
+  <div class="price" id="homePrice">۲۶٬۰۰۰٬۰۰۰ تومان</div>
+  <div class="row"><span class="muted">هر ۱ گرم = ۱۰۰۰ فیش</span><span class="muted">هر فیش = ۱ سوت</span></div>
+ </div>
+ <div class="actions">
+  <button class="btn btn-gold" onclick="openTrade('buy')">＋ خرید سریع</button>
+  <button class="btn btn-dark" onclick="openTrade('sell')">− فروش طلا</button>
+ </div>
+ <div class="card">
+  <div class="row"><h3>کیف پول من</h3><button class="icon-btn" onclick="toggleBalance()">◉</button></div>
+  <div class="muted">موجودی طلای شما</div>
+  <div class="price" id="homeBalance">۰ فیش</div>
+  <div class="muted" id="homeGram">معادل ۰ گرم</div>
+  <div class="row" style="margin-top:15px"><span class="muted">ارزش تقریبی موجودی</span><strong id="homeValue" style="color:var(--gold2)">۰ تومان</strong></div>
+ </div>
+ <div class="card">
+  <div class="row"><h3>نمودار قیمت</h3><span class="tag">نمایشی</span></div>
+  <canvas id="chart" width="600" height="180"></canvas>
+  <div class="row muted"><span>ابتدای نمودار</span><span>انتهای نمودار</span></div>
+ </div>
+ <h3>دسترسی سریع</h3>
+ <div class="menu-grid">
+  <button class="menu-item" onclick="showPage('wallet')"><b>👛</b>کیف پول</button>
+  <button class="menu-item" onclick="showPage('history')"><b>📋</b>تاریخچه</button>
+  <button class="menu-item" onclick="showPage('services')"><b>✨</b>خدمات</button>
+  <button class="menu-item" onclick="openTrade('buy')"><b>🪙</b>خرید طلا</button>
+  <button class="menu-item" onclick="openTrade('sell')"><b>💰</b>فروش طلا</button>
+  <button class="menu-item" onclick="showPage('profile')"><b>👤</b>حساب من</button>
+ </div>
+</section>
+
+<section id="trade" class="page">
+ <h2 id="tradeTitle">خرید سریع طلا</h2>
+ <div class="card">
+  <div class="row"><span class="muted">نرخ هر گرم</span><strong id="tradePrice" style="color:var(--gold2)">۲۶٬۰۰۰٬۰۰۰ تومان</strong></div>
+  <div class="field">
+   <label>مقدار طلا را وارد کن (فیش / سوت)</label>
+   <input id="fishInput" type="number" min="0" step="1" placeholder="مثلاً ۱۰۰۰" oninput="calculateTrade()">
+  </div>
+  <div class="result"><div class="muted">معادل گرم</div><strong id="gramResult">۰ گرم</strong></div>
+  <div class="result"><div class="muted">مبلغ محاسبه‌شده</div><strong id="moneyResult">۰ تومان</strong></div>
+  <div class="notice">محاسبه بر اساس نرخ نمونه انجام می‌شود. کارمزد، مالیات و قیمت نهایی معامله واقعی در این نسخه لحاظ نشده است.</div>
+  <button id="tradeButton" class="btn btn-gold full" onclick="executeTrade()">ثبت خرید آزمایشی</button>
+  <button class="btn btn-dark full" onclick="showPage('home')">بازگشت</button>
+ </div>
+</section>
+
+<section id="wallet" class="page">
+ <h2>کیف پول طلا</h2>
+ <div class="card gold-card">
+  <div class="muted">موجودی کل طلا</div>
+  <div class="price" id="walletFish">۰ فیش</div>
+  <div class="muted" id="walletGram">۰ گرم</div>
+  <div class="row" style="margin-top:15px"><span class="muted">ارزش تقریبی</span><strong id="walletValue" style="color:var(--gold2)">۰ تومان</strong></div>
+ </div>
+ <div class="stat-grid">
+  <div class="stat"><span class="muted">موجودی فیش</span><strong id="walletStatFish">۰</strong></div>
+  <div class="stat"><span class="muted">معادل گرم</span><strong id="walletStatGram">۰</strong></div>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <h3>عملیات کیف پول</h3>
+  <button class="btn btn-gold full" onclick="openTrade('buy')">خرید آزمایشی طلا</button>
+  <button class="btn btn-dark full" onclick="openTrade('sell')">فروش آزمایشی طلا</button>
+  <p class="notice">این کیف پول فقط موجودی نمایشی را در مرورگر ذخیره می‌کند. انتقال یا برداشت واقعی ندارد.</p>
+ </div>
+</section>
+
+<section id="history" class="page">
+ <h2>تاریخچه تراکنش‌ها</h2>
+ <div class="card">
+  <div class="row"><h3>آخرین فعالیت‌ها</h3><button class="icon-btn" id="clearBtn" onclick="clearHistory()">پاک‌سازی</button></div>
+  <div id="historyList"><div class="empty">هنوز تراکنشی ثبت نشده است.</div></div>
+ </div>
+</section>
+
+<section id="services" class="page">
+ <h2>خدمات GOLDFISH</h2>
+ <div class="card">
+  <h3>درخواست خدمات</h3>
+  <div class="field"><label>نوع درخواست</label>
+   <select id="serviceType">
+    <option value="تحویل فیزیکی طلا">درخواست تحویل فیزیکی طلا</option>
+    <option value="کارت هدیه طلا">کارت هدیه طلا</option>
+    <option value="پشتیبانی">پشتیبانی</option>
+    <option value="سایر">سایر درخواست‌ها</option>
+   </select>
+  </div>
+  <div class="field"><label>توضیحات</label><input id="serviceDesc" placeholder="توضیحات درخواست..."></div>
+  <button class="btn btn-gold full" onclick="submitService()">ثبت درخواست آزمایشی</button>
+ </div>
+ <div class="card">
+  <h3>امکانات آینده</h3>
+  <div class="list-item">🎁 کارت هدیه طلا</div>
+  <div class="list-item">📦 درخواست تحویل فیزیکی</div>
+  <div class="list-item">🔁 انتقال داخلی طلا</div>
+  <div class="list-item">🎧 مرکز پشتیبانی</div>
+ </div>
+</section>
+
+<section id="profile" class="page">
+ <h2>حساب کاربری</h2>
+ <div class="card">
+  <h3>اطلاعات پروفایل</h3>
+  <div class="field"><label>نام کاربری</label><input id="username" placeholder="نام شما"></div>
+  <div class="field"><label>شماره تلفن</label><input id="phone" type="tel" placeholder="شماره موبایل"></div>
+  <button class="btn btn-gold full" onclick="saveProfile()">ذخیره اطلاعات</button>
+ </div>
+ <div class="card">
+  <h3>درباره حساب</h3>
+  <div class="list-item row"><span class="muted">نام برنامه</span><strong>GOLD-FISH</strong></div>
+  <div class="list-item row"><span class="muted">نسخه</span><strong>1.0.0 Demo</strong></div>
+  <div class="list-item row"><span class="muted">وضعیت</span><span class="tag">آزمایشی</span></div>
+ </div>
+ <div class="notice">اطلاعات این نسخه فقط روی همین مرورگر ذخیره می‌شود. برای حساب واقعی باید سرور، احراز هویت امن و پایگاه داده راه‌اندازی شود.</div>
+</section>
+<footer>GOLD-FISH © 2026 — نسخه آزمایشی</footer>
+</main>
+
+<div id="toast"></div>
+<nav class="nav">
+ <button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>خانه</button>
+ <button data-page="history" onclick="showPage('history')"><span>▤</span>تاریخچه</button>
+ <button data-page="services" onclick="showPage('services')"><span>✧</span>خدمات</button>
+ <button data-page="wallet" onclick="showPage('wallet')"><span>◈</span>کیف پول</button>
+ <button data-page="profile" onclick="showPage('profile')"><span>♙</span>پروفایل</button>
+</nav>
+
+<script>
+const PRICE_PER_GRAM=26000000,FISH_PER_GRAM=1000;
+let tradeMode="buy",balanceVisible=true;
+function readData(k,f){try{const v=JSON.parse(localStorage.getItem(k));return v===null?f:v}catch(e){return f}}
+let balance=Number(readData("goldfish_balance",0))||0;
+let history=readData("goldfish_history",[]);if(!Array.isArray(history))history=[];
+let profile=readData("goldfish_user",{name:"",phone:""});
+if(!profile||typeof profile!=="object")profile={name:"",phone:""};
+const moneyFormat=n=>Math.round(n).toLocaleString("fa-IR");
+const numberFormat=n=>Number(n).toLocaleString("fa-IR");
+const $=id=>document.getElementById(id);
+function saveData(){try{
+ localStorage.setItem("goldfish_balance",JSON.stringify(balance));
+ localStorage.setItem("goldfish_history",JSON.stringify(history));
+ localStorage.setItem("goldfish_user",JSON.stringify(profile));
+}catch(e){}}
+
+/* toast (replaces alert) */
+let tt;
+function toast(msg,err){const t=$("toast");t.textContent=msg;t.className=(err?"err ":"")+"show";clearTimeout(tt);tt=setTimeout(()=>t.className="",2800)}
+
+/* count-up animation */
+function countTo(el,to,fmt,suffix){
+ suffix=suffix||"";const from=el._v||0;el._v=to;
+ if(from===to){el.textContent=fmt(to)+suffix;return}
+ const t0=performance.now(),d=900;
+ (function step(now){
+  const p=Math.min((now-t0)/d,1),e=1-Math.pow(1-p,3);
+  el.textContent=fmt(from+(to-from)*e)+suffix;
+  if(p<1)requestAnimationFrame(step);
+ })(t0);
+ el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
+}
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const page=$(id);if(page)page.classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ if(id==="wallet")refreshWallet();
+ if(id==="history")renderHistory();
+ if(id==="profile")loadProfile();
+ if(id==="home"){refreshHome();drawChart()}
+ window.scrollTo(0,0);
+}
+
+function openTrade(mode){
+ tradeMode=mode;
+ $("tradeTitle").textContent=mode==="buy"?"خرید سریع طلا":"فروش طلا";
+ $("tradePrice").textContent=moneyFormat(PRICE_PER_GRAM)+" تومان";
+ $("tradeButton").textContent=mode==="buy"?"ثبت خرید آزمایشی":"ثبت فروش آزمایشی";
+ $("tradeButton").className=mode==="buy"?"btn btn-gold full":"btn btn-green full";
+ $("fishInput").value="";
+ calculateTrade();showPage("trade");
+}
+
+function calculateTrade(){
+ const fish=Number($("fishInput").value)||0,gram=fish/FISH_PER_GRAM;
+ countTo($("gramResult"),gram,numberFormat," گرم");
+ countTo($("moneyResult"),gram*PRICE_PER_GRAM,moneyFormat," تومان");
+}
+
+function bad(msg){toast(msg,true);const i=$("fishInput");i.classList.remove("shake");void i.offsetWidth;i.classList.add("shake")}
+
+function executeTrade(){
+ const fish=Number($("fishInput").value);
+ if(!Number.isFinite(fish)||fish<=0)return bad("لطفاً مقدار معتبر وارد کن.");
+ if(!Number.isInteger(fish))return bad("مقدار فیش باید عدد صحیح باشد.");
+ if(tradeMode==="sell"&&fish>balance)return bad("موجودی فیش شما کافی نیست.");
+ const amount=fish/FISH_PER_GRAM*PRICE_PER_GRAM;
+ const type=tradeMode==="buy"?"خرید آزمایشی":"فروش آزمایشی";
+ if(tradeMode==="buy")balance+=fish;else balance-=fish;
+ history.unshift({id:Date.now(),type,fish,amount,date:new Date().toLocaleString("fa-IR")});
+ saveData();refreshAll();
+ toast("✓ "+type+" ثبت شد\n"+numberFormat(fish)+" فیش | "+moneyFormat(amount)+" تومان");
+ $("fishInput").value="";
+ showPage("wallet");
+}
+
+function refreshWallet(){
+ const gram=balance/1000,value=gram*PRICE_PER_GRAM;
+ countTo($("walletFish"),balance,numberFormat," فیش");
+ countTo($("walletGram"),gram,numberFormat," گرم");
+ countTo($("walletValue"),value,moneyFormat," تومان");
+ countTo($("walletStatFish"),balance,numberFormat);
+ countTo($("walletStatGram"),gram,numberFormat);
+}
+
+function refreshHome(){
+ const gram=balance/1000,value=gram*PRICE_PER_GRAM;
+ if(balanceVisible){
+  countTo($("homeBalance"),balance,numberFormat," فیش");
+  countTo($("homeValue"),value,moneyFormat," تومان");
+ }else{$("homeBalance").textContent="••••••";$("homeValue").textContent="••••••";$("homeBalance")._v=null;$("homeValue")._v=null}
+ $("homeGram").textContent="معادل "+numberFormat(gram)+" گرم";
+ countTo($("homePrice"),PRICE_PER_GRAM,moneyFormat," تومان");
+}
+
+function toggleBalance(){balanceVisible=!balanceVisible;refreshHome()}
+
+function renderHistory(){
+ const box=$("historyList");box.innerHTML="";
+ if(history.length===0){box.innerHTML='<div class="empty">هنوز تراکنشی ثبت نشده است.</div>';return}
+ history.forEach((item,i)=>{
+  const div=document.createElement("div");
+  div.className="list-item slide-in";div.style.animationDelay=Math.min(i*60,600)+"ms";
+  const top=document.createElement("div");top.className="row";
+  const name=document.createElement("strong");name.textContent=item.type;
+  const tag=document.createElement("span");tag.className="tag";
+  tag.textContent=item.type==="خرید آزمایشی"?"خرید":item.type==="فروش آزمایشی"?"فروش":"درخواست";
+  top.append(name,tag);
+  const detail=document.createElement("div");detail.className="muted";detail.style.marginTop="8px";
+  detail.textContent=item.fish?numberFormat(item.fish)+" فیش | "+moneyFormat(item.amount)+" تومان":(item.description||"درخواست ثبت‌شده");
+  const date=document.createElement("div");date.className="muted";date.style.marginTop="5px";date.textContent=item.date;
+  div.append(top,detail,date);box.appendChild(div);
+ });
+}
+
+let clearArmed=null;
+function clearHistory(){
+ const b=$("clearBtn");
+ if(!clearArmed){
+  b.textContent="مطمئنی؟";b.style.color="var(--red)";b.classList.add("shake");
+  clearArmed=setTimeout(()=>{clearArmed=null;b.textContent="پاک‌سازی";b.style.color="";b.classList.remove("shake")},3000);
+  return;
+ }
+ clearTimeout(clearArmed);clearArmed=null;b.textContent="پاک‌سازی";b.style.color="";b.classList.remove("shake");
+ history=[];saveData();renderHistory();toast("تاریخچه پاک شد.");
+}
+
+function submitService(){
+ const type=$("serviceType").value,desc=$("serviceDesc").value.trim();
+ history.unshift({id:Date.now(),type:"درخواست "+type,fish:0,amount:0,description:desc,date:new Date().toLocaleString("fa-IR")});
+ saveData();$("serviceDesc").value="";
+ toast("✓ درخواست در نسخه آزمایشی ثبت شد.");
+}
+
+function saveProfile(){
+ profile={name:$("username").value.trim(),phone:$("phone").value.trim()};
+ saveData();toast("✓ اطلاعات پروفایل ذخیره شد.");
+}
+function loadProfile(){$("username").value=profile.name||"";$("phone").value=profile.phone||""}
+function refreshAll(){refreshHome();refreshWallet();renderHistory()}
+
+/* chart: line draws itself left to right (canvas is LTR) */
+let chartRaf;
+function drawChart(){
+ const c=$("chart");if(!c)return;
+ const ctx=c.getContext("2d"),w=c.width,h=c.height;
+ const pts=[[0,115],[65,100],[120,108],[180,70],[240,82],[300,50],[360,65],[420,35],[490,48],[550,20],[600,28]];
+ cancelAnimationFrame(chartRaf);
+ const t0=performance.now(),d=1600;
+ function frame(now){
+  const p=Math.min((now-t0)/d,1),e=1-Math.pow(1-p,3),x=w*e;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle="#393326";ctx.lineWidth=1;
+  for(let i=1;i<4;i++){const y=h*i/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+  ctx.save();ctx.beginPath();ctx.rect(0,0,x,h);ctx.clip();
+  ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));
+  ctx.strokeStyle="#dfbb62";ctx.lineWidth=4;ctx.lineJoin="round";ctx.stroke();
+  ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
+  const g=ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,"rgba(223,187,98,.25)");g.addColorStop(1,"rgba(223,187,98,0)");
+  ctx.fillStyle=g;ctx.fill();ctx.restore();
+  if(p<1)chartRaf=requestAnimationFrame(frame);
+ }
+ chartRaf=requestAnimationFrame(frame);
+}
+
+/* ripple on buttons */
+document.addEventListener("pointerdown",e=>{
+ const b=e.target.closest(".btn");if(!b)return;
+ const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)/4,sp=document.createElement("span");
+ sp.className="ripple";sp.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(e.clientX-r.left-s/2)+"px;top:"+(e.clientY-r.top-s/2)+"px";
+ b.appendChild(sp);setTimeout(()=>sp.remove(),600);
+});
+
+refreshAll();loadProfile();drawChart();
+</script>
+</body>
+</html>
